@@ -1,0 +1,49 @@
+from fastapi.middleware.cors import CORSMiddleware
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Items App</title>
+</head>
+<body>
+    <h2>Items</h2>
+
+    <ul id="itemsList"></ul>
+
+    <input type="text" id="itemInput" placeholder="Item name">
+    <button onclick="addItem()">Add</button>
+
+    <script>
+        const API_URL = "http://127.0.0.1:8000/items";
+
+        function loadItems() {
+            fetch(API_URL)
+                .then(res => res.json())
+                .then(data => {
+                    const list = document.getElementById("itemsList");
+                    list.innerHTML = "";
+                    data.forEach(item => {
+                        const li = document.createElement("li");
+                        li.textContent = item.name;
+                        list.appendChild(li);
+                    });
+                });
+        }
+
+        function addItem() {
+            const input = document.getElementById("itemInput");
+            fetch(API_URL, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ name: input.value })
+            }).then(() => {
+                input.value = "";
+                loadItems();
+            });
+        }
+
+        loadItems();
+    </script>
+</body>
+</html>
